@@ -31,7 +31,7 @@ import uniandes.dpoo.clubdeportivo.modelo.torneos.EstadoTorneo;
 import uniandes.dpoo.clubdeportivo.modelo.torneos.TorneosClub;
 import uniandes.dpoo.clubdeportivo.modelo.usuarios.Entrenador;
 import uniandes.dpoo.clubdeportivo.persistencia.PersistenciaClub;
-import uniandes.dpoo.clubdeportivo.pruebas.GeneradorDemoSwing;
+import uniandes.dpoo.clubdeportivo.pruebas.DemoSwing;
 
 public class ReportesSwingTest {
 
@@ -138,7 +138,7 @@ public class ReportesSwingTest {
 
 	private Club reabrir() {
 		PersistenciaClub persistencia = new PersistenciaClub(carpeta.resolve("demo.json"));
-		persistencia.guardarClub(GeneradorDemoSwing.crear(HOY));
+		persistencia.guardarClub(DemoSwing.crear(HOY));
 		return persistencia.cargarClub();
 	}
 
