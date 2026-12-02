@@ -12,6 +12,15 @@ import uniandes.dpoo.clubdeportivo.modelo.usuarios.Socio;
 public class Equipo {
 
 	private String nombre;
+	private String loginEntrenador;
+
+	public String getLoginEntrenador() {
+		return loginEntrenador;
+	}
+
+	public void setLoginEntrenador(String loginEntrenador) {
+		this.loginEntrenador = loginEntrenador;
+	}
 	private int cupoMaximo;
 	private Deporte deporte;
 	private Categoria categoria;

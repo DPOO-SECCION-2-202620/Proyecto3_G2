@@ -353,6 +353,19 @@ public class Club {
 		return true;
 	}
 
+	public boolean asignarEntrenador(Equipo equipo, Entrenador entrenador) {
+		if (equipo == null || !equipos.contains(equipo) || entrenador == null || !usuarios.contains(entrenador)) {
+			return false;
+		}
+		equipo.setLoginEntrenador(entrenador.getLogin());
+		return true;
+	}
+
+	public boolean dirigeEquipo(Entrenador entrenador, Equipo equipo) {
+		return entrenador != null && usuarios.contains(entrenador) && equipo != null && equipos.contains(equipo)
+				&& entrenador.getLogin().equals(equipo.getLoginEntrenador());
+	}
+
 	public boolean equipoCumpleMinimo(Equipo equipo) {
 		return equipo != null && equipo.getDeporte() != null
 				&& equipo.contarJugadoresHabilitados() >= equipo.getDeporte().getMinimoJugadoresHabilitados();

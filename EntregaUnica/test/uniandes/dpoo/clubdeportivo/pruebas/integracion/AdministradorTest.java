@@ -6,8 +6,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+
+import uniandes.dpoo.clubdeportivo.modelo.reportes.ReportesClub;
+import uniandes.dpoo.clubdeportivo.modelo.reportes.ReportesClub.Origen;
 
 import uniandes.dpoo.clubdeportivo.modelo.administracion.EstadoSolicitud;
 import uniandes.dpoo.clubdeportivo.modelo.administracion.SolicitudCambioTurno;
@@ -333,10 +335,13 @@ class AdministradorTest {
     }
 
     @Test
-    @Disabled("El modelo aun no ofrece un metodo para generar reportes deportivos")
     void rfa09ReporteDeportivo() {
-        // Dado: el club tiene resultados deportivos guardados
-        // Cuando: el administrador pida el reporte deportivo
-        // Entonces: debe recibir resultados y estadisticas resumidas
+        ReportesClub reportes = new ReportesClub(datos.club);
+        String texto = reportes.reporteDeportivo(datos.futbolMayoresA, 2026, Origen.COMPETENCIAS_EXTERNAS);
+        assertTrue(texto.contains("Partidos jugados: 1"));
+        assertTrue(texto.contains("Victorias: 1"));
+        assertTrue(texto.contains("Derrotas: 0"));
+        assertTrue(texto.contains("Empates: 0"));
+        assertEquals(0, reportes.resultados(datos.futbolMayoresA, 2025, Origen.TODOS)[0]);
     }
 }

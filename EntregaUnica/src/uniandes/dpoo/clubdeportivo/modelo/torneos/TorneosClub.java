@@ -32,6 +32,9 @@ public class TorneosClub {
 		if (entrenador == null || !club.getUsuarios().contains(entrenador)) {
 			throw new IllegalArgumentException("Solo un entrenador registrado puede inscribir equipos.");
 		}
+		if (!club.dirigeEquipo(entrenador, equipo)) {
+			throw new IllegalArgumentException("Solo el entrenador asignado puede inscribir al equipo.");
+		}
 		revisarTorneo(torneo);
 		if (torneo.esPorEquipos() == false || club.getEquipos().contains(equipo) == false
 				|| coincideCategoria(torneo, equipo) == false || club.equipoCumpleMinimo(equipo) == false) {
@@ -184,7 +187,16 @@ public class TorneosClub {
 	public List<InscripcionTorneo> inscripcionesDe(Torneo torneo, Usuario usuario) {
 		List<InscripcionTorneo> resultado = new ArrayList<InscripcionTorneo>();
 		for (InscripcionTorneo inscripcion : torneo.getInscritos()) {
-			if (inscripcion.getIntegrantes().contains(clave(usuario))) resultado.add(inscripcion);
+			if (inscripcion.getIntegrantes().contains(clave(usuario))) {
+				resultado.add(inscripcion);
+			} else if (usuario instanceof Entrenador && torneo.esPorEquipos()) {
+				for (Equipo equipo : club.getEquipos()) {
+					if (equipo.getNombre().equals(inscripcion.getNombre()) && club.dirigeEquipo((Entrenador) usuario, equipo)) {
+						resultado.add(inscripcion);
+						break;
+					}
+				}
+			}
 		}
 		return resultado;
 	}

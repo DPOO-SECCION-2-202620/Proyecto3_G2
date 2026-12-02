@@ -85,6 +85,7 @@ class TorneosTest {
 		Equipo equipo = crearEquipo("Halcones");
 		Torneo torneo = crearLiga(4);
 		Entrenador ajeno = new Entrenador("otro", "clave", "OTRO");
+		club.agregarUsuario(ajeno);
 		assertThrows(IllegalArgumentException.class, () -> torneos.inscribirEquipo(torneo, equipo, ajeno, APERTURA));
 		torneos.inscribirEquipo(torneo, equipo, entrenador, APERTURA);
 		assertEquals(1, torneo.getInscritos().size());
@@ -298,6 +299,7 @@ class TorneosTest {
 	private Equipo crearEquipo(String nombre) {
 		Equipo equipo = new Equipo(nombre, 4, new Deporte("Futbol", 2), new Categoria("Mayores", 18, 99));
 		club.agregarEquipo(equipo);
+		assertTrue(club.asignarEntrenador(equipo, entrenador));
 		for (int i = 1; i <= 2; i++) {
 			Socio socio = agregarSocio(nombre + i, null);
 			assertTrue(club.inscribirJugador(equipo, socio, "Defensa", i));

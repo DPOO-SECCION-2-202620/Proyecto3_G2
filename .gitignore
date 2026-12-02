@@ -25,3 +25,4 @@ replay_pid*
 
 EntregaUnica/bin/
 !EntregaUnica/lib/gson-2.10.1.jar
+EntregaUnica/datos/club-demo-trabajo.json
