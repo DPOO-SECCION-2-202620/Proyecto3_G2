@@ -31,6 +31,10 @@ public class Deporte {
 		this.minimoJugadoresHabilitados = minimoJugadoresHabilitados;
 	}
 
+	public boolean admiteEmpate() {
+		return "Futbol".equalsIgnoreCase(nombre) || "Fútbol".equalsIgnoreCase(nombre);
+	}
+
 	@Override
 	public String toString() {
 		return nombre;

@@ -72,7 +72,7 @@ public class PersistenciaClub {
 		try (Reader lector = Files.newBufferedReader(ruta)) {
 			Club club = gson.fromJson(lector, Club.class);
 			if (club == null) {
-				club = new Club();
+				throw new IllegalArgumentException("El archivo no contiene datos del club.");
 			}
 			club.reconstruirRelaciones();
 			return club;
@@ -82,6 +82,7 @@ public class PersistenciaClub {
 	}
 
 	public void guardarClub(Club club) {
+		if (club == null) throw new IllegalArgumentException("Faltan los datos del club.");
 		Path destino = ruta.toAbsolutePath();
 		try {
 			Files.createDirectories(destino.getParent());

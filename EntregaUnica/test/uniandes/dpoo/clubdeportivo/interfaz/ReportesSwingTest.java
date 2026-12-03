@@ -12,6 +12,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import javax.swing.JButton;
 import javax.swing.JTabbedPane;
@@ -59,7 +61,7 @@ public class ReportesSwingTest {
 		assertEquals(Arrays.asList(3, 2, 1), new ArrayList<Integer>(
 				reportes.asistenciaSemanal(equipo, HOY.minusWeeks(5), HOY).values()));
 		assertTrue(reportes.asistenciaSemanal(equipo, HOY, HOY).isEmpty());
-		assertArrayEquals(new int[] { 1, 7 }, reportes.ocupacion("Tenis", EstadoTorneo.INSCRIPCIONES,
+		assertArrayEquals(new int[] { 1, 1 }, reportes.ocupacion("Tenis", EstadoTorneo.INSCRIPCIONES,
 				HOY, HOY.plusDays(14)).get(EstadoTorneo.INSCRIPCIONES));
 		assertArrayEquals(new int[] { 2, 2 }, reportes.ocupacion("Tenis", EstadoTorneo.EN_CURSO,
 				HOY.minusDays(1), HOY).get(EstadoTorneo.EN_CURSO));
@@ -116,6 +118,25 @@ public class ReportesSwingTest {
 				buscar(vista, JButton.class).stream().filter(b -> "Aplicar filtros".equals(b.getText())).findFirst().get().doClick(0);
 				assertEquals(0, pixelesDeSerie(grafica), pestanas.getTitleAt(i));
 			}
+		});
+	}
+
+	@Test
+	void laLineaDistingueUnaSemanaVaciaDeUnaConCeroAsistencias() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			Grafica linea = new Grafica(Grafica.Tipo.LINEA);
+			LocalDate lunes = LocalDate.of(2026, 11, 2);
+			Map<LocalDate, Integer> semanas = new TreeMap<LocalDate, Integer>();
+			semanas.put(lunes, 2);
+			semanas.put(lunes.plusWeeks(2), 2);
+
+			linea.actualizarSemanas(semanas);
+			int sinRegistro = pixelesDeSerie(linea);
+			assertTrue(sinRegistro > 0);
+
+			semanas.put(lunes.plusWeeks(1), 0);
+			linea.actualizarSemanas(semanas);
+			assertTrue(pixelesDeSerie(linea) > sinRegistro + 200);
 		});
 	}
 

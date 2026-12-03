@@ -70,7 +70,7 @@ public class DemoSwing {
 		torneos.registrarCuenta(estudiante);
 		torneos.registrarCuenta(externo);
 		Torneo abierto = new Torneo("Abierto de tenis", hoy.plusDays(14), "Tenis", "Intermedio", false, false,
-				8, 30000, 0, hoy.minusDays(3), hoy.plusDays(12), hoy.plusDays(3));
+				2, 30000, 0, hoy.minusDays(3), hoy.plusDays(12), hoy.minusDays(1));
 		club.agregarTorneo(abierto);
 		torneos.inscribirJugadores(abierto, estudiante, null, hoy);
 		club.agregarTorneo(new Torneo("Copa de fútbol", hoy.plusDays(14), "Futbol", "Mayores", true, false,

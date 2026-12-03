@@ -68,20 +68,14 @@ final class PanelCompetencias extends PanelAcciones {
 	private void inscribirEquipo() {
 		Competencia seleccion = competencia();
 		Equipo equipo = elegir("Equipo", club.getEquipos());
-		if (seleccion.getParticipantes().stream().anyMatch(p -> p.getEquipoClub() == equipo)) {
-			throw new IllegalArgumentException("El equipo ya está inscrito.");
-		}
-		Participante participante = seleccion.inscribirEquipo(equipo, equipo.getJugadores());
-		verificar(participante != null,
-				"Equipo inscrito.", "Revisa deporte, categoría y nómina habilitada.");
-		if (seleccion instanceof CompetenciaLiga) ((CompetenciaLiga) seleccion).getTabla().agregarParticipante(participante);
+		verificar(seleccion.inscribirEquipo(equipo, equipo.getJugadores()) != null,
+				"Equipo inscrito.", "Revisa si ya está inscrito y si cumple deporte, categoría y nómina.");
 	}
 
 	private void inscribirRival() {
 		Competencia seleccion = competencia();
 		String[] datos = formulario("Rival", "Nombre", "Institución");
-		Participante rival = seleccion.inscribirRival(requerido(datos[0]), requerido(datos[1]));
-		if (seleccion instanceof CompetenciaLiga) ((CompetenciaLiga) seleccion).getTabla().agregarParticipante(rival);
+		seleccion.inscribirRival(requerido(datos[0]), requerido(datos[1]));
 		mostrar("Rival inscrito.");
 	}
 
@@ -100,12 +94,8 @@ final class PanelCompetencias extends PanelAcciones {
 		List<PartidoCompetencia> pendientes = seleccion.getPartidos().stream().filter(p -> !p.isJugado()).collect(Collectors.toList());
 		PartidoCompetencia partido = elegir("Partido pendiente", pendientes);
 		int[] marcador = marcador();
-		if (marcador[0] == marcador[1] && !seleccion.getDeporte().getNombre().equalsIgnoreCase("Futbol")) {
-			throw new IllegalArgumentException("Este deporte requiere un ganador.");
-		}
-		partido.registrarResultado(marcador[0], marcador[1]);
-		seleccion.procesarPartido(partido);
-		mostrar("Resultado registrado.");
+		verificar(seleccion.registrarResultado(partido, marcador[0], marcador[1]), "Resultado registrado.",
+				"Revisa si el partido ya se jugó y si el deporte admite empate.");
 	}
 
 	private int[] marcador() {
@@ -135,11 +125,8 @@ final class PanelCompetencias extends PanelAcciones {
 				.collect(Collectors.toList());
 		Partido partido = elegir("Partido pendiente", pendientes);
 		int[] marcador = marcador();
-		if (marcador[0] == marcador[1] && !partido.getEquipoLocal().getDeporte().getNombre().equalsIgnoreCase("Futbol")) {
-			throw new IllegalArgumentException("Este deporte requiere un ganador.");
-		}
-		partido.setMarcador(marcador[0] + "-" + marcador[1]);
-		mostrar("Marcador registrado.");
+		verificar(partido.registrarMarcador(marcador[0], marcador[1]), "Marcador registrado.",
+				"Revisa el marcador y si ambos equipos tienen la nómina habilitada.");
 	}
 
 	private void estadistica() {

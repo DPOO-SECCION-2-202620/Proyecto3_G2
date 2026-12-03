@@ -43,10 +43,13 @@ public class ReportesClub {
 				if (partido.getFecha() != null && partido.getFecha().getYear() == temporada
 						&& partido.getMarcador() != null) {
 					Matcher marcador = MARCADOR.matcher(partido.getMarcador());
-					if (marcador.matches()) {
+					if (!marcador.matches()) continue;
+					try {
 						acumular(totales, mismoEquipo(equipo, partido.getEquipoLocal()),
 								mismoEquipo(equipo, partido.getEquipoVisitante()),
 								Integer.parseInt(marcador.group(1)), Integer.parseInt(marcador.group(2)));
+					} catch (NumberFormatException e) {
+						// Un marcador anterior fuera de rango no cuenta como resultado.
 					}
 				}
 			}
@@ -102,6 +105,9 @@ public class ReportesClub {
 	}
 
 	public ResumenVentas ingresosCincoDias(LocalDate inicio) {
+		if (inicio == null || inicio.isAfter(LocalDate.MAX.minusDays(4))) {
+			throw new IllegalArgumentException("Indica una fecha que permita consultar cinco días.");
+		}
 		return club.getAdministracion().resumirVentas(inicio, inicio.plusDays(4), true);
 	}
 

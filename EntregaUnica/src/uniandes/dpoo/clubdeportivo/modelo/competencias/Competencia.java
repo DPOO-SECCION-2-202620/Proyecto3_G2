@@ -58,7 +58,9 @@ public abstract class Competencia {
 	 */
 	public Participante inscribirEquipo(Equipo equipo,List<JugadorEquipo> nomina)
 	{
-		if(equipo.getCategoria().getNombre().equals(categoriaHabilitada.getNombre()) == false) {
+		if (equipo == null || nomina == null || equipo.getCategoria() == null || equipo.getDeporte() == null
+				|| participantes.stream().anyMatch(p -> p.getEquipoClub() == equipo)
+				|| !equipo.getCategoria().getNombre().equals(categoriaHabilitada.getNombre())) {
 			return null;
 		}
 
@@ -69,7 +71,10 @@ public abstract class Competencia {
 		}
 		int jugadoresHabilitados=0;
 
-		for(JugadorEquipo jugador : nomina) {
+		List<JugadorEquipo> revisados = new ArrayList<JugadorEquipo>();
+		for (JugadorEquipo jugador : nomina) {
+			if (jugador == null || !equipo.getJugadores().contains(jugador) || revisados.contains(jugador)) return null;
+			revisados.add(jugador);
 			if (jugador.estaSuspendido() == false)
 				jugadoresHabilitados++;
 		}
@@ -95,8 +100,23 @@ public abstract class Competencia {
 
 	/** Programa un partido entre dos participantes ya inscritos. */
 	public PartidoCompetencia programarPartido(PartidoCompetencia partido) {
+		if (partido == null || partido.getFecha() == null || partido.getEscenario() == null
+				|| partido.getEscenario().trim().isEmpty() || partido.getLocal() == partido.getVisitante()
+				|| !participantes.contains(partido.getLocal()) || !participantes.contains(partido.getVisitante())
+				|| partidos.contains(partido)) return null;
 		partidos.add(partido);
 		return partido;
+	}
+
+	public boolean registrarResultado(PartidoCompetencia partido, int local, int visitante) {
+		if (partido == null || !partidos.contains(partido) || partido.isJugado()
+				|| local < 0 || visitante < 0 || (local == visitante && !deporte.admiteEmpate())) {
+			return false;
+		}
+		// Un resultado oficial se suma a la tabla una sola vez.
+		partido.registrarResultado(local, visitante);
+		procesarPartido(partido);
+		return true;
 	}
 
 	public String getNombre() {

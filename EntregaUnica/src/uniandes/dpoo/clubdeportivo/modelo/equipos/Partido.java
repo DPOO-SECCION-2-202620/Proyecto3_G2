@@ -103,6 +103,13 @@ public class Partido {
 		return marcador;
 	}
 
+	public boolean registrarMarcador(int local, int visitante) {
+		if ((marcador != null && !marcador.isEmpty()) || local < 0 || visitante < 0 || !puedeJugarse()
+				|| (local == visitante && !equipoLocal.getDeporte().admiteEmpate())) return false;
+		this.marcador = local + "-" + visitante;
+		return true;
+	}
+
 	public void setMarcador(String marcador) {
 		this.marcador = marcador;
 	}

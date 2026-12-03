@@ -129,42 +129,50 @@ public class Club {
 	}
 
 	public boolean reservarInstalacion(Reserva reserva) {
-		if (reserva == null || reserva.getInstalacionReservada() == null || reserva.esReservaValida() == false) {
-			return false;
-		}
+		if (reserva == null || reserva.getInstalacionReservada() == null) return false;
 		Instalacion instalacion = buscarInstalacion(reserva.getInstalacionReservada().getNombreCancha());
-		if (instalacion == null || reserva.getSocioResponsable() == null
-				|| buscarSocio(reserva.getSocioResponsable().getIdentificacion()) == null
-				|| instalacion.verificarDisponibilidad(reserva.getFecha(), reserva.getHoraInicio(),
-						reserva.getDuracionHoras()) == false) {
-			return false;
-		}
+		Socio responsable = buscarSocio(reserva.getIdentificacionSocio());
+		if (!reserva.esReservaValida(instalacion) || responsable == null
+				|| !instalacion.verificarDisponibilidad(reserva.getFecha(), reserva.getHoraInicio(), reserva.getDuracionHoras())
+				|| cruzaEntrenamiento(reserva, instalacion)) return false;
 		Disciplina disciplina = buscarDisciplina(instalacion.getDeporte());
 		if (disciplina == null || disciplina.getMaximoInstalacionesSimultaneas() <= 0
-				|| contarReservasDeDisciplina(disciplina, reserva) >= disciplina.getMaximoInstalacionesSimultaneas()) {
+				|| !hayCupoEnDisciplina(disciplina, reserva)) {
 			return false;
 		}
 		reserva.setInstalacionReservada(instalacion);
+		reserva.setSocioResponsable(responsable);
 		instalacion.agregarReserva(reserva);
 		reservas.add(reserva);
-		if (reserva.getSocioResponsable() != null) {
-			reserva.getSocioResponsable().agregarReservaSocio(reserva);
-		}
+		responsable.agregarReservaSocio(reserva);
 		return true;
 	}
 
-	private int contarReservasDeDisciplina(Disciplina disciplina, Reserva nueva) {
-		int cantidad = 0;
-		for (Reserva reserva : reservas) {
-			if (reserva.getFecha() != null && reserva.getFecha().equals(nueva.getFecha())
-					&& reserva.getInstalacionReservada() != null
-					&& reserva.getInstalacionReservada().getDeporte().equalsIgnoreCase(disciplina.getNombre())
-					&& nueva.getHoraInicio() < reserva.getHoraInicio() + reserva.getDuracionHoras()
-					&& reserva.getHoraInicio() < nueva.getHoraInicio() + nueva.getDuracionHoras()) {
-				cantidad++;
-			}
+	private boolean cruzaEntrenamiento(Reserva reserva, Instalacion instalacion) {
+		int inicio = reserva.getHoraInicio();
+		int fin = inicio + reserva.getDuracionHoras();
+		for (SesionEntrenamiento sesion : sesionesEntrenamiento) {
+			if (reserva.getFecha().equals(sesion.getFecha())
+					&& instalacion.getNombreCancha().equalsIgnoreCase(sesion.getInstalacion().getNombreCancha())
+					&& inicio <= sesion.getHoraInicio() && sesion.getHoraInicio() < fin) return true;
 		}
-		return cantidad;
+		return false;
+	}
+
+	private boolean hayCupoEnDisciplina(Disciplina disciplina, Reserva nueva) {
+		int fin = nueva.getHoraInicio() + nueva.getDuracionHoras();
+		// Dos reservas consecutivas no ocupan dos instalaciones a la vez.
+		for (int hora = nueva.getHoraInicio(); hora < fin; hora++) {
+			int simultaneas = 0;
+			for (Reserva reserva : reservas) {
+				if (nueva.getFecha().equals(reserva.getFecha()) && reserva.getInstalacionReservada() != null
+						&& reserva.getInstalacionReservada().getDeporte().equalsIgnoreCase(disciplina.getNombre())
+						&& hora >= reserva.getHoraInicio()
+						&& hora < reserva.getHoraInicio() + reserva.getDuracionHoras()) simultaneas++;
+			}
+			if (simultaneas >= disciplina.getMaximoInstalacionesSimultaneas()) return false;
+		}
+		return true;
 	}
 
 	private Disciplina buscarDisciplina(String nombre) {
@@ -205,6 +213,9 @@ public class Club {
 				|| reservas.contains(reserva) == false || reserva.esReservaValida() == false) {
 			return null;
 		}
+		for (PartidoPractica existente : partidosPractica) {
+			if (existente.getReservaAsociada() == reserva) return null;
+		}
 		String nombreDisciplina = reserva.getInstalacionReservada().getDeporte();
 		String nivelBase = null;
 		for (Socio socio : jugadores) {
@@ -233,15 +244,15 @@ public class Club {
 
 	public boolean finalizarPartidoPractica(PartidoPractica partido, String resultado, Socio ganador, Socio perdedor) {
 		if (partido == null || partidosPractica.contains(partido) == false || resultado == null
-				|| resultado.trim().isEmpty() || ganador == null || perdedor == null
+				|| resultado.trim().isEmpty() || "Pendiente".equalsIgnoreCase(resultado.trim()) || ganador == null || perdedor == null
 				|| ganador.getIdentificacion().equals(perdedor.getIdentificacion())
-				|| partido.getResultadoFinal().equals("Pendiente") == false
+				|| "Pendiente".equals(partido.getResultadoFinal()) == false
 				|| buscarSocio(ganador.getIdentificacion()) == null || buscarSocio(perdedor.getIdentificacion()) == null
 				|| buscarJugadorConfirmado(partido, ganador.getIdentificacion()) == false
 				|| buscarJugadorConfirmado(partido, perdedor.getIdentificacion()) == false) {
 			return false;
 		}
-		partido.finalizarPartido(resultado, ganador, perdedor);
+		partido.finalizarPartido(resultado.trim(), ganador, perdedor);
 		InscripcionDisciplina inscripcionGanador = buscarInscripcion(ganador,
 				partido.getReservaAsociada().getInstalacionReservada().getDeporte());
 		InscripcionDisciplina inscripcionPerdedor = buscarInscripcion(perdedor,

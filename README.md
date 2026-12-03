@@ -1,35 +1,68 @@
 # Club Deportivo Séneca · Proyecto 3
 
-Swing tiene paneles por rol y cuatro gráficas con filtros. Los [bocetos editables](EntregaUnica/bocetos) muestran el acceso, los paneles y los reportes.
+Swing tiene paneles por rol y cuatro gráficas con filtros. Los [bocetos editables](EntregaUnica/bocetos) muestran el acceso, los paneles y los reportes. Consulta también el [documento de diseño](EntregaUnica/docs/Diseno-P3.md) y el [UML](EntregaUnica/docs/Proyecto3-UML.drawio).
 
 ## Ejecutar la demo en Eclipse
 
 1. Importa **EntregaUnica** con **File → Import → General → Existing Projects into Workspace**.
 2. En **test → uniandes.dpoo.clubdeportivo.pruebas**, abre **DemoSwing.java** y elige **Run As → Java Application**. Genera **datos/club-demo.json** y abre Swing con ese archivo seleccionado.
-3. Ingresa con una de las cuentas de abajo. Usa **Cerrar sesión** para guardar y cambiar de rol. Para empezar de cero, cierra la ventana y vuelve a ejecutar **DemoSwing**. El archivo de demo se reinicia y **datos/club.json** se conserva.
+3. Usa **Cerrar sesión** para guardar y cambiar de cuenta. Para reiniciar los datos de demo, cierra la ventana y ejecuta **DemoSwing** otra vez.
 
-| Rol | Usuario | Contraseña |
+| Usuario | Contraseña | Rol |
 |---|---|---|
-| Administrador | admin | admin123 |
-| Entrenador | entrenador | ent123 |
-| Socio | socio | socio123 |
-| Externo | externo | demo123 |
+| admin | admin123 | Administrador |
+| entrenador | ent123 | Entrenador |
+| externo | demo123 | Externo |
+| socio | socio123 | Socio |
 
-## Recorridos con la misma demo
+## Recorridos de demo
 
-Sigue el orden de la tabla. En cada cuadro de selección, elige la opción indicada y pulsa **Aceptar**.
+Haz los recorridos en orden. Pulsa **Aceptar** después de cada formulario o selector.
 
-| Cuenta y pantalla | Qué hacer | Qué debe pasar |
+### 1. Administrador · Inventario y turnos
+
+- **HU-ADM-01.** En **Administración → Trasladar inventario**, elige **Raqueta de tenis → Bodega → Tienda**, cantidad **1**. Se rechaza porque Tienda ya tiene unidades.
+- Repite con **Conos demo → Bodega → Tienda**, cantidad **7**. Se rechaza porque Bodega solo tiene 6. Repite con **6**. En **Consultar inventario** deben quedar **Bodega: 0** y **Tienda: 6**.
+- **HU-ADM-02.** En **Revisar cambios de turno**, intenta aprobar el cambio de **lrestrepo** del lunes de **10:00–14:00** a **08:00–12:00**. Queda **APROBADA**. Intenta aprobar después el de **entrenador**, de **06:00–14:00** a **08:00–14:00**. Queda **RECHAZADA** porque faltaría un entrenador entre las 06:00 y las 08:00. Abre de nuevo el selector para ver ambos estados.
+- En **Torneos → Liberar cupos**, elige **Copa de fútbol**. Se rechaza porque la etapa preferencial sigue abierta.
+
+### 2. Administrador · Gráficas
+
+En **Reportes**, pulsa **Aplicar filtros** después de cada cambio.
+
+| Pestaña | Filtros | Resultado esperado |
 |---|---|---|
-| **Admin → Administración → Trasladar inventario** · HU-ADM-01 | Elige **Raqueta de tenis**, origen **Bodega**, destino **Tienda**, cantidad **1**. Repite con **Conos demo**, origen **Bodega**, destino **Tienda**, cantidad **6**. | La raqueta se rechaza porque Tienda ya tiene unidades. Los 6 conos sí pasan a Tienda. Abre **Consultar inventario** para verificarlos. |
-| **Admin → Administración → Revisar cambios de turno** · HU-ADM-02 | Intenta **Aprobar** primero el cambio de **lrestrepo** del lunes de 10:00–14:00 a 08:00–12:00. Intenta **Aprobar** después el cambio de **entrenador** del lunes de 06:00–14:00 a 08:00–14:00. | El primero queda **APROBADA**. El segundo se rechaza porque faltaría un entrenador entre 06:00 y 08:00. Al volver a abrir el selector, aparece como **RECHAZADA**. |
-| **Admin → Reportes** | En **Resultados**, elige **Seneca Futbol Mayores A**, **2026**, **TODOS**. En **Ingresos**, escribe **2026-11-01**. En **Asistencia**, elige el mismo equipo y conserva las fechas iniciales. En **Ocupación**, elige **Tenis** e **INSCRIPCIONES**. Pulsa **Aplicar filtros** en cada pestaña. | Resultados muestra **2 victorias, 1 derrota, 1 empate**. Ingresos muestra **$50.000**, **$7.700** y **$1.950.000**. Asistencia muestra **3, 2, 1**. Ocupación muestra **1 ocupado y 7 libres**. |
-| **Entrenador → Empleado → Revisar jugadores habilitados** · HU-ENT-02 | Consulta **Seneca Futbol Mayores A** y luego **Seneca Baloncesto Mayores**. | Fútbol muestra **8/7 · cumple**. Baloncesto muestra **4/5 · no cumple** y lista a las dos jugadoras suspendidas. |
-| **Entrenador → Torneos → Inscribirme** | Elige **Copa de fútbol** y **Seneca Futbol Mayores A**. | Aparece **Inscripciones: 1/6**. |
-| **Socio → Compras → Comprar en tienda** | Elige **Tubo de pelotas de tenis**. Escribe cantidad **1** y bono **15**. Deja vacíos puntos y código. Cierra sesión, vuelve como socio y abre **Consultar puntos y bonos**. | Se registra la compra. La lista de bonos queda vacía después de volver a entrar. |
-| **Externo → Torneos → Inscribirme** | Elige **Abierto de tenis** y cierra sesión. | Aparece **Inscripciones: 2/8**, con el externo en el historial. |
-| **Admin → Torneos** | En **Registrar marcador**, elige **Copa competitiva en curso**, el encuentro pendiente y escribe **2** para local y **0** para visitante. Usa **Finalizar torneo** y luego **Registrar pago**, seleccionando la misma copa cada vez. | El torneo queda **FINALIZADO**, muestra un premio de **$42.000** y registra el pago por **admin**. |
+| Resultados | **Seneca Futbol Mayores A**, **2026**, **TODOS** | **2 victorias, 1 derrota y 1 empate**. Cambia a **2025** y debe aparecer **Sin datos**. |
+| Ingresos | Inicio **2026-11-01** | Tienda **$50.000**, cafetería **$7.700** y mensualidades **$1.950.000**. Cambia el inicio a **2026-10-31**. El día 5 de noviembre sale de la ventana y mensualidades pasa a **$0**. |
+| Asistencia | **Seneca Futbol Mayores A**, fechas iniciales | **3, 2 y 1** asistencias en tres semanas. Cambia al equipo **Seneca Futbol Mayores B** y debe aparecer **Sin datos**. |
+| Ocupación | **Tenis**, **INSCRIPCIONES**, fechas iniciales | **1 ocupado y 1 libre**. Cambia el estado a **EN_CURSO** para ver **2 ocupados y 2 libres**. |
+
+### 3. Entrenador · Habilitados e inscripción
+
+- **HU-ENT-02.** En **Empleado → Revisar jugadores habilitados**, elige **Seneca Futbol Mayores B**. Debe mostrar **7/7 · cumple**, justo el mínimo. Luego elige **Seneca Baloncesto Mayores**. Debe mostrar **4/5 · no cumple** y listar a **Valentina Rojas** y **Camila Herrera** como suspendidas.
+- En **Torneos → Inscribirme**, elige **Copa de fútbol → Seneca Futbol Mayores A**. Debe quedar **1/6**. Repite la inscripción del mismo equipo. Se rechaza y queda **1/6**.
+
+### 4. Externo y socio · Último cupo
+
+- Como **externo**, ve a **Torneos → Inscribirme → Abierto de tenis**. Debe quedar **2/2**. Repite la inscripción. Debe aparecer que ya estás inscrito. Cierra sesión.
+- Como **socio**, intenta inscribirte al mismo torneo. Debe aparecer que está lleno. En **Consultar torneo**, verifica que sigue en **2/2**.
+
+### 5. Socio · Bono de un solo uso
+
+En **Compras → Comprar en tienda**, elige **Tubo de pelotas de tenis** en los tres intentos. Usa cantidad **1**, bono **15** y deja vacío el código.
+
+1. Pon **1** en puntos a redimir. La compra se rechaza.
+2. Deja los puntos vacíos. La compra se registra.
+3. Cierra sesión, vuelve a ingresar como socio y repite el paso 2. Se rechaza. **Consultar puntos y bonos** muestra la lista de bonos vacía.
+
+### 6. Administrador · Cierre y pago
+
+En **Torneos**, elige **Copa competitiva en curso** para cada acción.
+
+1. Pulsa **Finalizar torneo** antes de cargar el resultado. Se rechaza porque aún hay un encuentro pendiente.
+2. En **Registrar marcador**, elige el encuentro pendiente e intenta **1–1**. Tenis exige un ganador. Repite con **2–0**.
+3. Pulsa **Finalizar torneo** y luego **Registrar pago**. Debe quedar **FINALIZADO**, con un premio de **$42.000** y el pago registrado por **admin**. Repite **Registrar pago**. Se rechaza y conserva el registro anterior.
 
 ## Ejecutar las pruebas
 
-En Eclipse, haz clic derecho en la carpeta **test** y elige **Run As → JUnit Test**. Las pruebas cubren también el traslado sin existencias en el origen, los rechazos de torneos y la reapertura del JSON.
+En Eclipse, haz clic derecho en **test → Run As → JUnit Test**.

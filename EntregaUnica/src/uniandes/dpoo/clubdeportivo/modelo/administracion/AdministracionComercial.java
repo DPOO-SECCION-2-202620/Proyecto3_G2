@@ -4,8 +4,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import uniandes.dpoo.clubdeportivo.modelo.ventas.ArticuloTienda;
 import uniandes.dpoo.clubdeportivo.modelo.ventas.ItemCafeteria;
@@ -384,19 +386,25 @@ public class AdministracionComercial {
 	}
 
 	public SolicitudCambioTurno solicitarCambioTurno(LocalDate fecha, Turno turnoActual, Turno turnoPropuesto) {
-		if (fecha == null || turnoActual == null || turnoPropuesto == null || turnos.contains(turnoActual) == false
-				|| turnoPropuesto.esValido() == false
-				|| turnoActual.getIdentificacionEmpleado().equals(turnoPropuesto.getIdentificacionEmpleado()) == false
-				|| turnoActual.getTipoEmpleado().equals(turnoPropuesto.getTipoEmpleado()) == false) {
+		if (fecha == null || turnoActual == null || turnoPropuesto == null || turnos.contains(turnoActual) == false) {
 			return null;
 		}
-		for (Turno existente : turnos) {
-			if (existente != turnoActual && mismosEmpleadoDia(existente, turnoPropuesto)
-					&& seCruzan(existente, turnoPropuesto)) return null;
-		}
+		if (!propuestaCompatible(turnoActual, turnoPropuesto)) return null;
 		SolicitudCambioTurno solicitud = new SolicitudCambioTurno(fecha, turnoActual, turnoPropuesto);
 		solicitudesCambio.add(solicitud);
 		return solicitud;
+	}
+
+	private boolean propuestaCompatible(Turno actual, Turno propuesta) {
+		if (propuesta == null || !propuesta.esValido()
+				|| !actual.getIdentificacionEmpleado().equals(propuesta.getIdentificacionEmpleado())
+				|| !actual.getTipoEmpleado().equals(propuesta.getTipoEmpleado())) return false;
+		for (Turno existente : turnos) {
+			if (existente != actual && mismosEmpleadoDia(existente, propuesta) && seCruzan(existente, propuesta)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private boolean mismosEmpleadoDia(Turno uno, Turno otro) {
@@ -416,6 +424,10 @@ public class AdministracionComercial {
 			return false;
 		}
 
+		if (!propuestaCompatible(solicitud.getTurnoActual(), solicitud.getTurnoPropuesto())) {
+			solicitud.setEstado(EstadoSolicitud.RECHAZADA);
+			return false;
+		}
 		List<Turno> turnosPropuestos = new ArrayList<Turno>(turnos);
 		turnosPropuestos.remove(solicitud.getTurnoActual());
 		turnosPropuestos.add(solicitud.getTurnoPropuesto());
@@ -448,26 +460,30 @@ public class AdministracionComercial {
 		}
 
 		String[] dias = { "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO" };
-		// Se revisa cada minuto para detectar cualquier espacio sin personal suficiente.
+		// La cobertura solo puede bajar al terminar un turno.
 		for (String dia : dias) {
-			for (LocalTime hora = horaInicioAtencion; hora.isBefore(horaFinAtencion); hora = hora.plusMinutes(1)) {
-				int entrenadores = 0;
-				int fisioterapeutas = 0;
-				for (Turno turno : turnosRevisados) {
-					if (turno.cubre(dia, hora)) {
-						if (Turno.ENTRENADOR.equals(turno.getTipoEmpleado())) {
-							entrenadores++;
-						} else if (Turno.FISIOTERAPEUTA.equals(turno.getTipoEmpleado())) {
-							fisioterapeutas++;
-						}
-					}
-				}
-				if (entrenadores < 2 || fisioterapeutas < 1) {
-					return false;
-				}
+			if (!cubreHorario(turnosRevisados, dia, horaInicioAtencion)) return false;
+			for (Turno turno : turnosRevisados) {
+				LocalTime fin = turno.getHoraFin();
+				if (dia.equals(turno.getDiaSemana()) && fin.isAfter(horaInicioAtencion)
+						&& fin.isBefore(horaFinAtencion) && !cubreHorario(turnosRevisados, dia, fin)) return false;
 			}
 		}
 		return true;
+	}
+
+	private boolean cubreHorario(List<Turno> turnosRevisados, String dia, LocalTime hora) {
+		Set<String> entrenadores = new HashSet<String>();
+		Set<String> fisioterapeutas = new HashSet<String>();
+		for (Turno turno : turnosRevisados) {
+			if (!turno.cubre(dia, hora)) continue;
+			if (Turno.ENTRENADOR.equals(turno.getTipoEmpleado())) {
+				entrenadores.add(turno.getIdentificacionEmpleado());
+			} else if (Turno.FISIOTERAPEUTA.equals(turno.getTipoEmpleado())) {
+				fisioterapeutas.add(turno.getIdentificacionEmpleado());
+			}
+		}
+		return entrenadores.size() >= 2 && fisioterapeutas.size() >= 1;
 	}
 
 	public boolean permiteUsoInstalacion(VentaCafeteria venta, boolean instalacionRestringida) {

@@ -96,16 +96,12 @@ public final class PanelReportes extends JPanel {
 		vista.filtro("Hasta", fin);
 		vista.accion(() -> {
 			Map<LocalDate, Integer> semanas = reportes.asistenciaSemanal((Equipo) equipo.getSelectedItem(), dia(inicio), dia(fin));
-			String[] etiquetas = new String[semanas.size()];
-			double[] valores = new double[semanas.size()];
-			StringBuilder texto = new StringBuilder("Asistencias y llegadas tarde. Cada fecha es el lunes de la semana.\n");
-			int i = 0;
+			StringBuilder texto = new StringBuilder("Asistencias y llegadas tarde. Las semanas sin registro dejan un hueco.\n");
 			for (Map.Entry<LocalDate, Integer> semana : semanas.entrySet()) {
-				etiquetas[i] = semana.getKey().toString().substring(5);
-				valores[i++] = semana.getValue();
 				texto.append(semana.getKey()).append("  ").append(semana.getValue()).append('\n');
 			}
-			vista.mostrar(etiquetas, valores, new double[0], texto.toString());
+			vista.grafica.actualizarSemanas(semanas);
+			vista.mostrarDetalle(texto.toString());
 		});
 		return vista;
 	}
@@ -209,6 +205,10 @@ public final class PanelReportes extends JPanel {
 
 		void mostrar(String[] etiquetas, double[] valores, double[] libres, String texto) {
 			grafica.actualizar(etiquetas, valores, libres);
+			mostrarDetalle(texto);
+		}
+
+		void mostrarDetalle(String texto) {
 			detalle.setText(texto);
 			detalle.setCaretPosition(0);
 		}

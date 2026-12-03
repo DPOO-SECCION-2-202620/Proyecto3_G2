@@ -1,6 +1,10 @@
 package uniandes.dpoo.clubdeportivo.modelo.competencias;
 
+import java.util.List;
+
 import uniandes.dpoo.clubdeportivo.modelo.equipos.Categoria;
+import uniandes.dpoo.clubdeportivo.modelo.equipos.Equipo;
+import uniandes.dpoo.clubdeportivo.modelo.equipos.JugadorEquipo;
 import uniandes.dpoo.clubdeportivo.modelo.equipos.Deporte;
 
 /**
@@ -16,6 +20,20 @@ public class CompetenciaLiga extends Competencia {
 			Deporte deporte, Categoria categoriaHabilitada) {
 		super(nombre, entidadOrganizadora, temporada, nominaMinima, deporte, categoriaHabilitada);
 		this.tabla = new TablaPosiciones();
+	}
+
+	@Override
+	public Participante inscribirEquipo(Equipo equipo, List<JugadorEquipo> nomina) {
+		Participante participante = super.inscribirEquipo(equipo, nomina);
+		if (participante != null) tabla.agregarParticipante(participante);
+		return participante;
+	}
+
+	@Override
+	public Participante inscribirRival(String nombre, String institucion) {
+		Participante participante = super.inscribirRival(nombre, institucion);
+		tabla.agregarParticipante(participante);
+		return participante;
 	}
 
 	@Override

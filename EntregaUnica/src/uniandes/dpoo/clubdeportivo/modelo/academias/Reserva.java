@@ -78,8 +78,12 @@ public class Reserva {
 	public String getIdentificacionSocio() { return identificacionSocio; }
 	
     public boolean esReservaValida() {
-        if (instalacionReservada == null || fecha == null || horaInicio < 0 || horaInicio > 23
-				|| duracionHoras <= 0 || horaInicio + duracionHoras > 24 || cantidadJugadores <= 0) {
+        return esReservaValida(instalacionReservada);
+    }
+
+    public boolean esReservaValida(Instalacion instalacion) {
+        if (instalacion == null || fecha == null || horaInicio < 0 || horaInicio > 23
+				|| duracionHoras <= 0 || duracionHoras > 24 - horaInicio || cantidadJugadores <= 0) {
             return false;
         }
         try {
@@ -87,7 +91,7 @@ public class Reserva {
         } catch (Exception e) {
             return false;
         }
-        String deporte = instalacionReservada.getDeporte();
+        String deporte = instalacion.getDeporte();
         if (deporte == null) return false;
 
         if (deporte.equalsIgnoreCase("Padel") || deporte.equalsIgnoreCase("Pádel")) {

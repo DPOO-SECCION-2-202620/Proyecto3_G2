@@ -7,6 +7,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Map;
 
 import javax.swing.JPanel;
 
@@ -24,6 +28,7 @@ final class Grafica extends JPanel {
 	private String[] etiquetas = new String[0];
 	private double[] valores = new double[0];
 	private double[] libres = new double[0];
+	private LocalDate[] semanas = new LocalDate[0];
 
 	Grafica(Tipo tipo) {
 		this.tipo = tipo;
@@ -35,6 +40,19 @@ final class Grafica extends JPanel {
 		this.etiquetas = etiquetas;
 		this.valores = valores;
 		this.libres = libres;
+		semanas = new LocalDate[0];
+		repaint();
+	}
+
+	void actualizarSemanas(Map<LocalDate, Integer> datos) {
+		semanas = datos.keySet().toArray(new LocalDate[0]);
+		etiquetas = new String[semanas.length];
+		valores = new double[semanas.length];
+		DateTimeFormatter formato = DateTimeFormatter.ofPattern("MM-dd");
+		for (int i = 0; i < semanas.length; i++) {
+			etiquetas[i] = semanas[i].format(formato);
+			valores[i] = datos.get(semanas[i]);
+		}
 		repaint();
 	}
 
@@ -87,7 +105,11 @@ final class Grafica extends JPanel {
 		if (altura < 30 || ancho < 30) return;
 		double paso = Math.max(1, Math.ceil(maximo / 4));
 		double escala = paso * 4;
-		double espacio = (double) ancho / valores.length;
+		long intervalos = valores.length;
+		if (tipo == Tipo.LINEA) {
+			intervalos = 1 + ChronoUnit.WEEKS.between(semanas[0], semanas[semanas.length - 1]);
+		}
+		double espacio = (double) ancho / intervalos;
 		for (int nivel = 0; nivel <= 4; nivel++) {
 			int y = base - altura * nivel / 4;
 			g.setColor(new Color(224, 229, 235));
@@ -98,15 +120,19 @@ final class Grafica extends JPanel {
 
 		int previoX = 0;
 		int previoY = 0;
-		int frecuencia = Math.max(1, (int) Math.ceil(90 / espacio));
+		int ultimaEtiqueta = -100;
 		for (int i = 0; i < valores.length; i++) {
-			int x = 76 + (int) ((i + 0.5) * espacio);
+			long columna = tipo == Tipo.LINEA ? ChronoUnit.WEEKS.between(semanas[0], semanas[i]) : i;
+			int x = 76 + (int) ((columna + 0.5) * espacio);
 			int unidades = (int) Math.round(valores[i] / escala * altura);
 			int y = base - unidades;
 			g.setColor(AZUL);
 			if (tipo == Tipo.LINEA) {
 				g.setStroke(new BasicStroke(2));
-				if (i > 0) g.drawLine(previoX, previoY, x, y);
+				// Una semana sin registro deja un hueco.
+				if (i > 0 && ChronoUnit.WEEKS.between(semanas[i - 1], semanas[i]) == 1) {
+					g.drawLine(previoX, previoY, x, y);
+				}
 				g.fillOval(x - 4, y - 4, 8, 8);
 				previoX = x;
 				previoY = y;
@@ -119,7 +145,8 @@ final class Grafica extends JPanel {
 					g.fillRect(x - barra / 2, y - libre, barra, libre);
 				}
 			}
-			if (i % frecuencia == 0) {
+			if (x - ultimaEtiqueta >= 90) {
+				ultimaEtiqueta = x;
 				g.setColor(TINTA);
 				String etiqueta = etiquetas[i];
 				g.drawString(etiqueta, x - g.getFontMetrics().stringWidth(etiqueta) / 2, base + 22);
